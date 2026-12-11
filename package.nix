@@ -25,6 +25,7 @@
   vulkan-loader,
   libGL,
   sqlite,
+  gst_all_1,
 }:
 let
   cargoToml = lib.importTOML "${src}/Cargo.toml";
@@ -65,6 +66,12 @@ rustPlatform.buildRustPackage {
     libsoup_3
     glib-networking
     sqlite # libsqlite3, linked by heronite-rs
+    # GStreamer for WebKitGTK (heronite-epic-login's login window);
+    # wrapGAppsHook3 points the programs at these plugins.
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base # appsink
+    gst_all_1.gst-plugins-good
+    gst_all_1.gst-plugins-bad
   ];
 
   # Same three binaries the official release ships
@@ -83,10 +90,14 @@ rustPlatform.buildRustPackage {
   '';
 
   # GPUI loads Vulkan, Wayland and xkbcommon at runtime with dlopen
+  # (wrapGAppsHook3 turns bin/heronite-rs into a small wrapper, so patch the
+  # real program behind it.)
   postFixup = ''
+    real=$out/bin/.heronite-rs-wrapped
+    [ -f "$real" ] || real=$out/bin/heronite-rs
     patchelf --add-rpath ${
       lib.makeLibraryPath [ vulkan-loader wayland libxkbcommon libxcb libx11 libGL ]
-    } $out/bin/heronite-rs
+    } $real
   '';
 
   passthru = { inherit rev; };
