@@ -24,6 +24,7 @@
   glib-networking,
   vulkan-loader,
   libGL,
+  sqlite,
 }:
 let
   cargoToml = lib.importTOML "${src}/Cargo.toml";
@@ -63,6 +64,7 @@ rustPlatform.buildRustPackage {
     webkitgtk_4_1
     libsoup_3
     glib-networking
+    sqlite # libsqlite3, linked by heronite-rs
   ];
 
   # Same three binaries the official release ships
