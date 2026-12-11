@@ -15,17 +15,24 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      mkHeronite =
+      mkHeroniteUnwrapped =
         p:
         p.callPackage ./package.nix {
           src = heronite-src;
           rev = heronite-src.rev or "dirty";
           lastModifiedDate = heronite-src.lastModifiedDate or "19700101000000";
         };
+      # What you install: the app inside an FHS env, so games launch on NixOS
+      mkHeronite =
+        p:
+        p.callPackage ./package-fhs.nix {
+          heronite-unwrapped = mkHeroniteUnwrapped p;
+        };
     in
     {
       packages.${system} = rec {
-        heronite = mkHeronite pkgs; # built from the latest commit
+        heronite = mkHeronite pkgs; # built from the latest commit, in an FHS env
+        heronite-unwrapped = mkHeroniteUnwrapped pkgs;
         heronite-bin = pkgs.callPackage ./package-bin.nix { }; # latest release AppImage
         default = heronite;
       };
